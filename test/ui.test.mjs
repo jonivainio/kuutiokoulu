@@ -12,6 +12,8 @@ const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/A
 const p = await b.newPage({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 1.5 });
 const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
 await p.addInitScript(mock);
+// NATIVE=1 ajaa saman testin iOS-äpin Bluetooth-kerroksen läpi
+if (process.env.NATIVE) await p.addInitScript((await build({ entryPoints: [fileURLToPath(new URL('./native-mock.js', import.meta.url))], bundle: true, write: false, format: 'esm' })).outputFiles[0].text.replace(/^/, '(async()=>{').concat('})();'));
 await p.goto('http://localhost:8123/');
 let n = 0; const shot = async (x) => { await p.waitForTimeout(450); await p.screenshot({ path: `/tmp/shots/${String(++n).padStart(2, '0')}-${x}.png` }); };
 await shot('alku');
@@ -57,6 +59,7 @@ await p.waitForTimeout(200); const t = await p.textContent('#time'); if (t === '
 console.log('ajanotto ok', t); await shot('aika');
 // Väliin jäänyt siirto korjautuu tilakyselyllä
 await p.evaluate(() => window.mock.silent('R')); await turn('U'); await p.waitForTimeout(1200);
+if (process.env.NATIVE) { const c = await p.evaluate(() => window.nativeCalls); console.log('natiivikerros:', c.includes('connect') && c.includes('write') ? 'ok' : 'EI KÄYTÖSSÄ ' + c); }
 console.log('tila täsmää:', await p.evaluate(() => window.mock.state() === window.__state?.()));
 const w = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); console.log('leveys', w, 'virheet', errs);
 await p.emulateMedia({ colorScheme: 'dark' }); await p.click('#back'); await shot('tumma');

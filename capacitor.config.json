@@ -1,0 +1,18 @@
+{
+  "appId": "fi.jonivainio.kuutiokoulu",
+  "appName": "Kuutiokoulu",
+  "webDir": "dist",
+  "ios": {
+    "contentInset": "never"
+  },
+  "plugins": {
+    "BluetoothLe": {
+      "displayStrings": {
+        "scanning": "Etsitään kuutiota…",
+        "cancel": "Peruuta",
+        "availableDevices": "Kuutiot",
+        "noDeviceFound": "Kuutiota ei löytynyt"
+      }
+    }
+  }
+}

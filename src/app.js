@@ -3,6 +3,14 @@ import { CubeView } from './view.js';
 import { Guide, SOLVED, apply, average, fmt, invertAlg, tokenText } from './logic.js';
 import { LEVELS, NAMES, STAGES, frame, nextStep, progress, toBody } from './coach.js';
 import workerSource from 'worker:solver';
+import { Capacitor } from '@capacitor/core';
+import { BleClient } from '@capacitor-community/bluetooth-le';
+import { KeepAwake } from '@capacitor-community/keep-awake';
+import { installNativeBluetooth } from './native-ble.js';
+
+// iOS-äppi: Web Bluetooth tulee natiivin Bluetooth-liitännäisen kautta
+const NATIVE = Capacitor.isNativePlatform();
+if (NATIVE) installNativeBluetooth(BleClient);
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel');
@@ -83,7 +91,8 @@ async function connect() {
     await c.sendCubeCommand({ type: 'REQUEST_BATTERY' });
     await first;
     db.mac[id] = c.deviceMAC; save();
-    navigator.wakeLock?.request('screen').catch(() => {});
+    if (NATIVE) KeepAwake.keepAwake().catch(() => {});
+    else navigator.wakeLock?.request('screen').catch(() => {});
     calibrate();
   } catch (e) {
     if (e.message === 'mac') { delete db.mac[id]; save(); const c = conn; conn = null; c?.disconnect().catch(() => {}); }
