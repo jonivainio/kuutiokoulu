@@ -22,7 +22,8 @@ const fake = {
     { uuid: '28BE4CB6-CD67-11E9-A32F-2A2AE2DBCCE4', properties: { notify: true } }] }],
   startNotifications: async (_id, s, c, cb) => { const x = await ch(s, c); x.addEventListener('characteristicvaluechanged', () => cb(asDV(hex(x.value)))); await x.startNotifications(); },
   stopNotifications: async () => {},
-  write: async (_id, s, c, v) => { calls.push('write'); (await ch(s, c)).writeValue(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)); },
+  // Kaksi ensimmäistä kirjoitusta epäonnistuu: yhteyden pitää silti syntyä tilan uudelleenpyynnöllä
+  write: async (_id, s, c, v) => { calls.push('write'); if (calls.filter((x) => x === 'write').length <= 2) throw new Error('write failed'); (await ch(s, c)).writeValue(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)); },
   writeWithoutResponse: async () => { throw new Error('väärä kirjoitustapa'); },
 };
 installNativeBluetooth(fake);

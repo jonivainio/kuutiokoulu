@@ -57,7 +57,7 @@ function onEvent(e) {
     welcome('Yhteys kuutioon katkesi. Käännä kuutiota, niin se herää.');
   }
 }
-let resolveFirst;
+let resolveFirst, sub;
 
 const askMac = () => new Promise((res) => {
   show({ title: 'Kuution osoite' }, `<h2>Anna kuution MAC-osoite</h2>
@@ -83,19 +83,26 @@ async function connect() {
       return last ? askMac() : null;
     });
     gotState = false; lastSerial = -1;
-    const first = new Promise((ok, no) => { resolveFirst = ok; setTimeout(() => no(new Error('mac')), 7000); });
-    c.events$.subscribe(onEvent);
+    const first = new Promise((ok, no) => { resolveFirst = ok; setTimeout(() => no(new Error('mac')), 9000); });
+    sub = c.events$.subscribe(onEvent);
     conn = c; demo = false;
-    await c.sendCubeCommand({ type: 'REQUEST_HARDWARE' });
-    await c.sendCubeCommand({ type: 'REQUEST_FACELETS' });
-    await c.sendCubeCommand({ type: 'REQUEST_BATTERY' });
-    await first;
+    // Komennon epäonnistuminen ei kaada yhteyttä: kuution tila ratkaisee. Pyydetään tilaa uudelleen, kunnes se tulee.
+    const send = (type) => c.sendCubeCommand({ type }).catch((err) => console.warn(type, err));
+    await send('REQUEST_HARDWARE');
+    await send('REQUEST_FACELETS');
+    await send('REQUEST_BATTERY');
+    const retry = setInterval(() => { if (!gotState) send('REQUEST_FACELETS'); }, 1500);
+    await first.finally(() => clearInterval(retry));
     db.mac[id] = c.deviceMAC; save();
     if (NATIVE) KeepAwake.keepAwake().catch(() => {});
     else navigator.wakeLock?.request('screen').catch(() => {});
     calibrate();
   } catch (e) {
-    if (e.message === 'mac') { delete db.mac[id]; save(); const c = conn; conn = null; c?.disconnect().catch(() => {}); }
+    // Pura puolivalmis yhteys aina, ettei kuutio liiku ruudulla yhdistä-näkymän takana
+    if (e.message === 'mac') { delete db.mac[id]; save(); }
+    const c = conn; conn = null; gotState = false; resolveFirst = null;
+    sub?.unsubscribe(); sub = null; c?.disconnect().catch(() => {});
+    view.setGyro(false); view.raw = null; $('center').hidden = true; $('bat').textContent = '';
     welcome(e.name === 'NotFoundError' ? '' : e.message === 'mac'
       ? 'Kuutio ei vastannut oikein. Sulje GANin sovellus ja yritä uudelleen.'
       : `Yhteys ei onnistunut. Käännä kuutiota ja yritä uudelleen. (${e.message})`);
