@@ -1,8 +1,9 @@
 import { chromium } from 'playwright';
-const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
+import { fileURLToPath, pathToFileURL } from 'node:url';
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
 const p = await b.newPage({ viewport: { width: 390, height: 700 } });
 p.on('pageerror', (e) => console.log('VIRHE', e.message));
-await p.goto('file:///home/claude/kuutio/dist/index.html');
+await p.goto(pathToFileURL(fileURLToPath(new URL('../dist/index.html', import.meta.url))).href);
 await p.click('#demo'); await p.click('[data-go="1"]'); await p.click('#rnd'); await p.click('#ok');
 const want = new Set(['U', "U'", 'F', 'R', "L'", 'D', "B'"]); let n = 0;
 for (let i = 0; i < 600; i++) {

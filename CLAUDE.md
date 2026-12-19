@@ -6,7 +6,7 @@ Verkkosovellus, joka opettaa 3x3-kuution ratkaisun GANin Bluetooth-kuutiolla. KÃ
 - `npm install`
 - `node build.mjs` rakentaa yhden tiedoston: `dist/index.html`
 - `node test/coach.test.mjs 1000` ratkaisee satunnaisia kuutioita joka tasolla
-- `node test/ui.test.mjs` ajaa sovelluksen Chromessa valekuutiolla (vaatii /usr/bin/google-chrome)
+- `node test/ui.test.mjs` ajaa sovelluksen Chromessa valekuutiolla (Chrome: CHROME_PATH tai oletuksena /Applications/Google Chrome.app)
 
 ## Rakenne
 - `src/logic.js` siirrot, `Guide` (seuraa siirtoja ja korjaa virheet), keskiarvot

@@ -8,7 +8,7 @@ import { apply, SOLVED } from '../src/logic.js';
 mkdirSync('/tmp/shots', { recursive: true });
 const srv = createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end(readFileSync('dist/index.html')); }).listen(8123);
 const mock = (await build({ entryPoints: [fileURLToPath(new URL('./mock.js', import.meta.url))], bundle: true, write: false, format: 'iife' })).outputFiles[0].text;
-const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
+const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
 const p = await b.newPage({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 1.5 });
 const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
 await p.addInitScript(mock);
