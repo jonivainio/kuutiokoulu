@@ -61,7 +61,7 @@ let resolveFirst, sub;
 
 const askMac = () => new Promise((res) => {
   show({ title: 'Kuution osoite' }, `<h2>Anna kuution MAC-osoite</h2>
-    <p>Selain ei saanut osoitetta itse. Bluefyssa auttaa asetus <b>Enable BLE Advertisements</b>.</p>
+    ${NATIVE ? '<p>Kuutio ei kertonut osoitettaan itse. Kirjoita se tähän.</p>' : '<p>Selain ei saanut osoitetta itse. Bluefyssa auttaa asetus <b>Enable BLE Advertisements</b>.</p>'}
     <input id="mac" placeholder="AB:12:34:…" autocapitalize="characters" autocomplete="off" aria-label="MAC-osoite">
     <button class="main" id="ok">Jatka</button>`);
   $('ok').onclick = () => {
